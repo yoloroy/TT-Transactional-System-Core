@@ -1,0 +1,5 @@
+djangorestframework
+django
+drf-spectacular
+psycopg
+dj-database-url
