@@ -3,3 +3,5 @@ django
 drf-spectacular
 psycopg
 dj-database-url
+celery
+redis

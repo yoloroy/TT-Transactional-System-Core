@@ -7,7 +7,7 @@ from django.conf import settings
 from core.exceptions import InsufficientFundsException, WalletNotFound
 from tt_tsc.db.models import Transaction, Wallet, TransactionType, TransactionCommission
 from tt_tsc.db.results import TransferResult
-from util.observer import observe_method_kwargs
+from util.observer import observe_method
 
 TransferObservable = Callable[[int, int, Decimal], None]
 
@@ -36,11 +36,13 @@ class TransactionsRepository:
     def __init__(self):
         self._transfer_observers = list[TransferObservable]()
 
-    @observe_method_kwargs(lambda self: self._transfer_observers)
+    @observe_method(lambda self: self._transfer_observers)
     def transfer(self, sender_id: int, receiver_id: int, amount: Decimal) -> TransferResult:
 
         commission_factor = settings.COMMISSION_FACTOR
         commission_threshold = settings.COMMISSION_THRESHOLD
+
+        commission_transaction = None
 
         with transaction.atomic():
             qs = Wallet.objects.select_for_update().filter(id__in=[sender_id, receiver_id])

@@ -5,17 +5,17 @@ def _reraise(_1, _2: Exception):
     raise
 
 
-def observe_method_kwargs[Self, Args, Result](
-        observers: Callable[[Self], list[Callable[[Args, Result], None]]],
+def observe_method[Self, Result](
+        observers: Callable[[Self], list[Callable[[Result], None]]],
         handle_observer_fail: Callable[[Self, Exception], None] = _reraise
 ):
-    def decorator(observee: Callable[[Self, Args], Result]):
-        def wrapper(self: Self, **kwargs):
-            result = observee(self, **kwargs)
+    def decorator(observee: Callable[[Self, ...], Result]):
+        def wrapper(self: Self, *args, **kwargs):
+            result = observee(self, *args, **kwargs)
 
             for observer in observers(self):
                 try:
-                    observer(result, **kwargs)
+                    observer(result)
                 except Exception as e:
                     handle_observer_fail(self, e)
 

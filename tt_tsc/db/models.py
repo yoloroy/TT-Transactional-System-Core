@@ -36,7 +36,7 @@ class Transaction(Model):
         constraints = [
             CheckConstraint(
                 name='check_transaction_amount',
-                condition=Q(amount__gre=Decimal(0.01))
+                condition=Q(amount__gte=Decimal(0.01))
             ),
             CheckConstraint(
                 name='check_transaction_type_wallets_rules',
