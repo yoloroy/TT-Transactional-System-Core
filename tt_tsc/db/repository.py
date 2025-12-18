@@ -11,30 +11,19 @@ from util.observer import observe_method
 
 TransferObservable = Callable[[int, int, Decimal], None]
 
-_admin_id: int | None = None
-
-
-def _get_or_create_admin_wallet_id() -> int:
-    global _admin_id
-
-    if _admin_id is not None:
-        return _admin_id
-
-    with transaction.atomic():
-        try:
-            admin = Wallet.objects.select_for_update().get(name='admin')
-        except Wallet.DoesNotExist:
-            admin = Wallet.objects.create(
-                name='admin',
-                balance=Decimal('0.00')
-            )
-
-    return admin.id
-
 
 class TransactionsRepository:
     def __init__(self):
         self._transfer_observers = list[TransferObservable]()
+        self._admin_wallet_id = None
+
+    @property
+    def admin_wallet_id(self) -> int:
+        if self._admin_wallet_id is None:
+            admin_wallet, _ = Wallet.objects.select_for_update().get_or_create(name='admin')
+            self._admin_wallet_id = admin_wallet.id
+
+        return self._admin_wallet_id
 
     @observe_method(lambda self: self._transfer_observers)
     def transfer(self, sender_id: int, receiver_id: int, amount: Decimal) -> TransferResult:
@@ -73,7 +62,7 @@ class TransactionsRepository:
             )
 
             if commission > 0:
-                admin_wallet = Wallet.objects.select_for_update().get(id=_get_or_create_admin_wallet_id())
+                admin_wallet = Wallet.objects.select_for_update().get(id=self.admin_wallet_id)
                 admin_wallet.balance += commission
 
                 commission_transaction = Transaction.objects.create(
