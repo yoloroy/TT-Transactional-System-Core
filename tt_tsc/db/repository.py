@@ -9,7 +9,7 @@ from tt_tsc.db.models import Transaction, Wallet, TransactionType, TransactionCo
 from tt_tsc.db.results import TransferResult
 from util.observer import observe_method
 
-TransferObservable = Callable[[int, int, Decimal], None]
+TransferObservable = Callable[[TransferResult, int, int, Decimal], None]
 
 
 class TransactionsRepository:
@@ -84,5 +84,5 @@ class TransactionsRepository:
 
         return TransferResult(main_transaction, commission_transaction)
 
-    def observe_transfer(self, observer: Callable):
+    def observe_transfer(self, observer: TransferObservable):
         self._transfer_observers.append(observer)
