@@ -1,7 +1,8 @@
 from django.urls import path
 
-from . import views
+from config.dependencies import transactions_repo
+from .views import TransferView
 
 urlpatterns = [
-    path('', views.get_data)
+    path('transfer/', TransferView.as_view(repository=transactions_repo))
 ]

@@ -9,7 +9,8 @@ from tt_tsc.db.models import Transaction, Wallet, TransactionType, TransactionCo
 from tt_tsc.db.results import TransferResult
 from util.observer import observe_method
 
-TransferObservable = Callable[[TransferResult, int, int, Decimal], None]
+
+TransferObservable = Callable[[TransferResult], None]
 
 
 class TransactionsRepository:

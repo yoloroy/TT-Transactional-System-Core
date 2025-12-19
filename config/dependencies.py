@@ -1,0 +1,5 @@
+from tt_tsc import transactions_notifications
+from tt_tsc.db.repository import TransactionsRepository
+
+transactions_repo = TransactionsRepository()
+transactions_repo.observe_transfer(transactions_notifications.on_transfer)

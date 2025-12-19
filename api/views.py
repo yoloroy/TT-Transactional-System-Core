@@ -1,7 +1,6 @@
 import logging
 from decimal import Decimal
 
-from django.core.serializers import serialize
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.status import (
