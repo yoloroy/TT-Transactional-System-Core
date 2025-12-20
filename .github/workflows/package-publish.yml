@@ -2,8 +2,7 @@ name: Build and Publish Docker Image
 
 on:
   push:
-    branches:
-      - '*'
+    branches: [main, master]
 
 jobs:
   build-and-push:

@@ -2,8 +2,7 @@ name: Publish example docker-compose and image
 
 on:
   push:
-    branches:
-      - '*'
+    branches: [main, master]
 
 jobs:
   pack-example-docker-compose:
