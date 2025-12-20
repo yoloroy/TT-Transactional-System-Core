@@ -1,18 +1,12 @@
 name: Pack example-gh.docker-compose.yml and environment
 
 on:
-  workflow_run:
-    workflows: [Build and Publish Docker Image]
-    types:
-      - completed
   push:
     branches:
       - '*'
 
 jobs:
   pack-example-docker-compose:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-
     runs-on: ubuntu-latest
 
     permissions:
