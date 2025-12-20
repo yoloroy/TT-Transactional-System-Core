@@ -30,7 +30,7 @@ jobs:
       - name: Setup resulting directory name
         run: |
           mkdir example-gh_docker-compose_pack
-          echo 'rdir=example-gh_docker-compose_pack' >> $GITHUB_ENV
+          echo 'rdir="example-gh_docker-compose_pack"' >> $GITHUB_ENV
 
       - name: Copy files to pack to resulting directory
         run: |
