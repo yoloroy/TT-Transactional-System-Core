@@ -1,0 +1,62 @@
+name: Publish example docker-compose and image
+
+on:
+  push:
+    branches: [main, master]
+
+jobs:
+  pack-example-docker-compose:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Setup lowercase name
+        run: |
+          echo "repository_owner_lowercased=$(echo ${{ github.repository_owner }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup resulting directory name
+        run: |
+          mkdir example-gh_docker-compose_pack
+          echo 'rdir=example-gh_docker-compose_pack' >> $GITHUB_ENV
+
+      - name: Copy files to pack to resulting directory
+        run: |
+          cp app.env "${{ env.rdir }}"
+          cp example-gh.docker-compose.yml "${{ env.rdir }}/docker-compose.yml"
+
+      - name: Add built image path to .env
+        run: |
+          echo -e "GH_IMAGE=ghcr.io/${{ env.repository_owner_lowercased }}/tt_tsc:latest\n\n$(cat .env)" > "${{ env.rdir }}/.env"
+
+      - name: Create Zip Archive
+        run: |
+          zip -r example-docker-compose-pack.zip "${{ env.rdir }}"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: example-docker-compose-pack
+          path: example-docker-compose-pack.zip
+
+      # Publish
+
+      - name: Generate Tag Name
+        id: tag
+        run: |
+          TAG_NAME="v${{ github.run_number }}-$(date +'%Y.%m.%d')"
+          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag_name }}
+          name: "Release #${{ github.run_number }} at ${{ github.event.repository.updated_at }}"
+          files: example-docker-compose-pack.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
