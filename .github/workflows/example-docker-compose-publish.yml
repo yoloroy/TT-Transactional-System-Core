@@ -1,4 +1,4 @@
-name: Pack example-gh.docker-compose.yml and environment
+name: Publish example docker-compose and image
 
 on:
   push:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     steps:
@@ -44,3 +44,20 @@ jobs:
         with:
           name: example-docker-compose-pack
           path: example-docker-compose-pack.zip
+
+      # Publish
+
+      - name: Generate Tag Name
+        id: tag
+        run: |
+          TAG_NAME="v${{ github.run_number }}-$(date +'%Y.%m.%d')"
+          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag_name }}
+          name: "Release #${{ github.run_number }} at ${{ github.event.repository.updated_at }}"
+          files: example-docker-compose-pack.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
