@@ -1,0 +1,52 @@
+name: Pack example-gh.docker-compose.yml and environment
+
+on:
+  workflow_run:
+    workflows: [Build and Publish Docker Image]
+    types:
+      - completed
+  push:
+    branches:
+      - '*'
+
+jobs:
+  pack-example-docker-compose:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Setup lowercase name
+        run: |
+          echo "repository_owner_lowercased=$(echo ${{ github.repository_owner }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup resulting directory name
+        run: |
+          mkdir example-gh_docker-compose_pack
+          echo 'rdir=example-gh_docker-compose_pack' >> $GITHUB_ENV
+
+      - name: Copy files to pack to resulting directory
+        run: |
+          cp app.env "${{rdir}}"
+          cp example-gh.docker-compose.yml "${{rdir}}/docker-compose.yml"
+
+      - name: Add built image path to .env
+        run: |
+          echo -e "GH_IMAGE=ghcr.io/${{ env.repository_owner_lowercased }}/tt_tsc:latest\n\n$(cat .env)" > "${{rdir}}/.env"
+
+      - name: Create Zip Archive
+        run: |
+          zip -r example-docker-compose-pack.zip "${{rdir}}"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: example-docker-compose-pack
+          path: example-docker-compose-pack.zip
