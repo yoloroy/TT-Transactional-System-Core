@@ -7,6 +7,10 @@ services:
     command: postgres -c "max_connections=${POSTGRES_MAX_CONNECTIONS}"
     ports:
       - "5433:5432"
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tt_tsc_user -d tt_tsc"]
       interval: 5s
@@ -25,8 +29,6 @@ services:
     command: >
       sh -c "python manage.py migrate &&
              gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4 --threads 2"
-    volumes:
-      - .:/app
     ports:
       - "8000:8000"
     env_file:
@@ -42,11 +44,9 @@ services:
         condition: service_started
 
   worker:
-    build: \${GH_IMAGE}
+    image: \${GH_IMAGE}
     container_name: tsc_worker
     command: celery -A config worker --loglevel=info
-    volumes:
-      - .:/app
     env_file:
       - app.env
     environment:
